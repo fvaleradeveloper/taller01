@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Taller de Motos - Gestión Diaria</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--ink:#f8fafc;--muted:#94a3b8;--accent:#3b82f6;--accent-hover:#2563eb;--ok:#10b981;--danger:#ef4444;--warn:#f59e0b}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent}
+    .app{display:flex;flex-direction:column;min-height:100vh}
+    header{background:#0b1120;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px}
+    .logo{width:32px;height:32px;background:var(--accent);border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:16px}
+    .brand{font-weight:800;font-size:17px;letter-spacing:-0.5px}
+    .brand span{color:var(--muted);font-weight:500;font-size:13px}
+    main{flex:1;padding:20px;overflow-x:hidden}
+    .view{display:none}.view.active{display:block}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.35);margin-bottom:16px}
+    .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+    h2{font-size:20px;margin-bottom:14px;font-weight:700}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#0f172a;color:var(--ink);font-size:15px;margin-bottom:12px}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,0.2)}
+    .row{display:flex;gap:10px;margin-bottom:12px}.row>*{flex:1}
+    button{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:8px}
+    button:active{transform:scale(0.98)}button:disabled{opacity:0.6;cursor:not-allowed}
+    .btn-primary{background:var(--accent)}.btn-primary:hover{background:var(--accent-hover)}
+    .btn-ok{background:var(--ok)}.btn-ok:hover{background:#059669}
+    .btn-danger{background:var(--danger)}.btn-danger:hover{background:#dc2626}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--ink)}.btn-outline:hover{border-color:var(--accent)}
+    .btn-sm{width:auto;padding:6px 12px;font-size:13px}
+    .stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .stat{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+    .stat .v{font-size:22px;font-weight:800;color:var(--ink)}.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border)}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase}
+    tr:last-child td{border-bottom:none}
+    .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+    .badge-ok{background:#064e3b;color:#6ee7b7}
+    .badge-warn{background:#451a03;color:#fcd34d}
+    .pill{display:inline-block;padding:4px 10px;border-radius:20px;border:1px solid var(--border);font-size:12px;color:var(--muted);margin-bottom:8px;background:#0b1120}
+    .footer-note{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px solid var(--border);display:flex;padding:8px 4px;gap:2px}
+    .nav button{width:20%;padding:8px 4px;font-size:12px;background:transparent;border:none;border-radius:0;color:var(--muted)}
+    .nav button.active{color:var(--accent)}
+    .nav button .ico{display:block;font-size:18px;margin-bottom:2px}
+    .empty{text-align:center;padding:30px;color:var(--muted)}
+    .status{margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#0b1120;border:1px solid var(--border);font-size:13px}
+    .status.ok{color:var(--ok);border-color:var(--ok)}.status.err{color:var(--danger);border-color:var(--danger)}
+    /* ===== HAMBURGER MENU ===== */
+    .hamburger{width:40px;height:40px;background:#0d98ba;border:none;border-radius:8px;cursor:pointer;position:relative;z-index:10;} /* burquesa */
+    .hamburger span{display:block;width:25px;height:3px;background:#fff;margin:5px auto;transition:0.3s;}
+    .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px, 5px);}
+    .hamburger.active span:nth-child(2){opacity:0;}
+    .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(7px, -6px);}
+    .mobile-nav{position:fixed;top:0;left:0;right:0;bottom:0;background:#0d98ba;padding:80px 20px 20px;transform:translateX(100%);transition:transform 0.3s ease;z-index:5;} /* burquesa */
+    .mobile-nav.active{transform:translateX(0);}
+    .mobile-nav a{display:block;padding:15px 0;border-bottom:1px solid rgba(255,255,255,0.1);color:#fff;font-size:18px;text-decoration:none;}
+    .mobile-nav a:hover{background:rgba(255,255,255,0.1);}
+    /* ===== APP NAME ALWAYS VISIBLE ===== */
+    .app-name{font-size:18px;font-weight:800;color:#fff;white-space:nowrap;}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">M</div>
+      <h1 class="app-name">Taller Alejandro - Motos</h1>
+      <button class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </header>
+    <main>
+      <!-- INICIO -->
+      <section id="view-home" class="view active">
+        <div class="card">
+          <div class="section-title"><h2>Resumen del Día</h2></div>
+          <div class="stats">
+            <div class="stat"><div class="v" id="stat-clientes">0</div><div class="l">Clientes</div></div>
+            <div class="stat"><div class="v" id="stat-productos">0</div><div class="l">Productos</div></div>
+            <div class="stat"><div class="v" id="stat-servicios">0</div><div class="l">Servicios</div></div>
+            <div class="stat"><div class="v" id="stat-ordenes">0</div><div class="l">Órdenes</div></div>
+          </div>
+          <div class="section-title"><button class="btn btn-sm btn-outline" id="btn-ver-clientes-inicio">Ver Clientes</button><h2>Registro Rápido de Orden</h2></div>
+          <label>Placa de la moto</label><input id="ord-placa" type="text" placeholder="Ej. ABC-123" maxlength="20">
+          <label>Kilometraje actual</label><input id="ord-km" type="number" placeholder="Kilometraje" min="0">
+          <label>Cliente (nombre o placa)</label><input id="ord-cliente" type="text" placeholder="Nombre del cliente">
+          <label>Servicio / Mano de obra</label><select id="ord-servicio"></select>
+          <label>Producto usado (opcional)</label><select id="ord-producto"></select>
+          <label>Cantidad del producto</label><input id="ord-cant" type="number" value="1" min="1" autofocus>
+<!-- Valor 1 es automático: 1 producto = precio unitario. Si se usa otro producto, ajustar cantidad. -->
+          <label>Observaciones / Qué se le hizo</label><textarea id="ord-obs" rows="2" placeholder="Ej. Cambio de aceite, revisión de frenos..."></textarea>
+          <button class="btn-primary" id="btn-guardar-orden">Guardar Orden de Servicio</button>
+          <div class="status" id="ord-status"></div>
+        </div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section id="view-clientes" class="view">
+        <div class="card">
+          <div class="section-title"><button class="btn btn-sm btn-outline" onclick="showView('view-home')">← Inicio</button><h2>Clientes por Placa</h2></div>
+          <label>Buscar cliente o placa</label><input id="cli-buscar" type="text" placeholder="Buscar por nombre o placa...">
+          <div class="row">
+            <div><label>Placa</label><input id="cli-placa" type="text" placeholder="ABC-123" maxlength="20"></div>
+            <div><label>Nombre</label><input id="cli-nombre" type="text" placeholder="Nombre del cliente"></div>
+          </div>
+          <div class="row">
+            <div><label>Teléfono</label><input id="cli-tel" type="tel" placeholder="Teléfono"></div>
+            <div><label>Moto</label><input id="cli-moto" type="text" placeholder="Modelo de la moto"></div>
+          </div>
+          <div class="section-title" style="margin-top:10px;">Diagnóstico de la moto</div>
+          <div class="row">
+            <div><label>Mantenimiento</label><input id="cli-mantenimiento" type="text" placeholder="Ej. Mantenimiento"></div>
+            <div><label>Aceite</label><input id="cli-aceite" type="text" placeholder="Ej. Aceite r4000"></div>
+          </div>
+          <div class="row">
+            <div><label>Pata de parar</label><input id="cli-pata-parar" type="text" placeholder="Ej. Pata de parar torcida"></div>
+            <div><label>Direccionales traseras</label><input id="cli-direccionales" type="text" placeholder="Ej. Direccionales traseras"></div>
+          </div>
+          <div class="row">
+            <div><label>Regulador del tanque</label><input id="cli-regulador-tanque" type="text" placeholder="Ej. Regulador del tanque"></div>
+            <div><label>Soldadura a parrilla</label><input id="cli-soldadura-parrilla" type="text" placeholder="Ej. Punto de soldadura"></div>
+          </div>
+          <div class="row">
+            <div><label>Problema eléctrico de luz</label><input id="cli-problema-electrico-luz" type="text" placeholder="Ej. Problema eléctrico de luz"></div>
+          </div>
+          <div class="section-title" style="margin-top:10px;">Foto de la moto y placa</div>
+          <label>Tomar foto (cámara del celular)</label><input id="cli-foto" type="file" accept="image/*" capture="environment">
+          <div id="cli-foto-preview" style="margin-top:8px;"></div>
+          <button class="btn-primary" id="btn-guardar-cliente">Guardar Cliente</button>
+          <div class="status" id="cli-status"></div>
+          <div class="section-title" style="margin-top:14px;">Listado de Clientes</div>
+          <div id="cli-lista" class="empty">No hay clientes registrados.</div>
+        </div>
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section id="view-productos" class="view">
+        <div class="card">
+          <div class="section-title"><button class="btn btn-sm btn-outline" onclick="showView('view-home')">← Inicio</button><h2>Productos y Precios</h2></div>
+          <label>Buscar producto</label><input id="prod-buscar" type="text" placeholder="Buscar producto...">
+          <div class="row">
+            <div><label>Producto</label><input id="prod-nombre" type="text" placeholder="Ej. Aceite 10W40"></div>
+            <div><label>Precio unitario</label><input id="prod-precio" type="number" placeholder="0.00" min="0" step="0.01"></div>
+          </div>
+          <label>Categoría</label><select id="prod-categoria"><option value="Repuesto">Repuesto</option><option value="Aceite">Aceite / Lubricante</option><option value="Filtro">Filtro</option><option value="Neumático">Neumático</option><option value="Otros">Otros</option></select>
+          <button class="btn-primary" id="btn-guardar-producto">Guardar Producto</button>
+          <div class="status" id="prod-status"></div>
+          <div class="section-title" style="margin-top:14px;">Listado de Productos</div>
+          <div id="prod-lista" class="empty">No hay productos registrados.</div>
+        </div>
+      </section>
+
+      <!-- SERVICIOS -->
+      <section id="view-servicios" class="view">
+        <div class="card">
+          <div class="section-title"><button class="btn btn-sm btn-outline" onclick="showView('view-home')">← Inicio</button><h2>Servicios y Mano de Obra</h2></div>
+          <label>Nombre del servicio</label><input id="serv-nombre" type="text" placeholder="Ej. Cambio de aceite">
+          <div class="row">
+            <div><label>Precio</label><input id="serv-precio" type="number" placeholder="0.00" min="0" step="0.01"></div>
+            <div><label>Descripción</label><input id="serv-desc" type="text" placeholder="Descripción corta"></div>
+          </div>
+          <label>Problema detectado</label><input id="serv-problema" type="text" placeholder="Ej. Moto no enciende, fuga de aceite...">
+          <div class="row" style="margin-bottom:8px;">
+            <div style="flex:1;">
+              <button class="btn btn-sm btn-outline" id="btn-buscar-solucion" style="width:auto;margin-bottom:0;">Buscar solución en IA</button>
+            </div>
+          </div>
+          <label>Posibles soluciones</label><textarea id="serv-solucion" rows="2" placeholder="Las soluciones aparecerán aquí..."></textarea>
+          <button class="btn-primary" id="btn-guardar-servicio">Guardar Servicio</button>
+          <div class="status" id="serv-status"></div>
+          <div class="section-title" style="margin-top:14px;">Listado de Servicios</div>
+          <div id="serv-lista" class="empty">No hay servicios registrados.</div>
+        </div>
+      </section>
+    </main>
+    <nav class="mobile-nav" id="mobileNav">
+      <a onclick="showView('view-home')">Inicio</a>
+      <a onclick="showView('view-clientes')">Clientes</a>
+      <a onclick="showView('view-productos')">Productos</a>
+      <a onclick="showView('view-servicios')">Servicios</a>
+      <a onclick="showView('view-ordenes')">Órdenes</a>
+    </nav>
+  </div>
+  <script>
+    function showView(id){
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+      if(event&&event.target)event.target.closest('.nav-item')&&event.target.closest('.nav-item').classList.add('active');
+      if(id==='view-home')renderStats();
+      if(id==='view-clientes')renderClientes();
+      if(id==='view-productos')renderProductos();
+      if(id==='view-servicios')renderServicios();
+      if(id==='view-ordenes')renderOrdenes();
+    }
+    function toggleMenu(){const mobileNav=document.getElementById('mobileNav');mobileNav.classList.toggle('active');}
+    document.getElementById('hamburger').addEventListener('click',toggleMenu);
+    // Close mobile nav when a link is clicked
+    document.querySelectorAll('.mobile-nav a').forEach(link=>link.addEventListener('click',toggleMenu));
+    function ST(key){return localStorage.getItem(key)||'[]';}
+    function SV(key,v){localStorage.setItem(key,JSON.stringify(v));}
+    let cliFotoBase64='';
+    document.getElementById('cli-foto').addEventListener('change',function(e){
+      const file=e.target.files[0];
+      if(!file){cliFotoBase64='';document.getElementById('cli-foto-preview').innerHTML='';return;}
+      if(!file.type.startsWith('image/')){document.getElementById('cli-status').textContent='Solo imágenes.';document.getElementById('cli-status').className='status err';return;}
+      const r=new FileReader();r.onload=function(){cliFotoBase64=r.result;document.getElementById('cli-foto-preview').innerHTML=`<img src="${cliFotoBase64}" style="width:100%;max-width:200px;border-radius:8px;border:1px solid var(--border);margin-top:6px">`;};r.readAsDataURL(file);
+    });
+    // ---------- CLIENTES ----------
+    function addCliente(){
+      const placa=document.getElementById('cli-placa').value.trim();
+      const nombre=document.getElementById('cli-nombre').value.trim();
+      const tel=document.getElementById('cli-tel').value.trim();
+      const moto=document.getElementById('cli-moto').value.trim();
+      const mantenimiento=document.getElementById('cli-mantenimiento').value.trim();
+      const aceite=document.getElementById('cli-aceite').value.trim();
+      const pataParar=document.getElementById('cli-pata-parar').value.trim();
+      const direccionales=document.getElementById('cli-direccionales').value.trim();
+      const reguladorTanque=document.getElementById('cli-regulador-tanque').value.trim();
+      const soldaduraParrilla=document.getElementById('cli-soldadura-parrilla').value.trim();
+      const problemaElectricoLuz=document.getElementById('cli-problema-electrico-luz').value.trim();
+      if(!placa||!nombre){document.getElementById('cli-status').textContent='Placa y nombre requeridos.';document.getElementById('cli-status').className='status err';return;}
+      const c=JSON.parse(ST('clientes'));c.push({placa,nombre,tel,moto,mantenimiento,aceite,pataParar,direccionales,reguladorTanque,soldaduraParrilla,problemaElectricoLuz,foto:cliFotoBase64});SV('clientes',c);
+      document.getElementById('cli-placa').value='';document.getElementById('cli-nombre').value='';document.getElementById('cli-tel').value='';document.getElementById('cli-moto').value='';document.getElementById('cli-mantenimiento').value='';document.getElementById('cli-aceite').value='';document.getElementById('cli-pata-parar').value='';document.getElementById('cli-direccionales').value='';document.getElementById('cli-regulador-tanque').value='';document.getElementById('cli-soldadura-parrilla').value='';document.getElementById('cli-problema-electrico-luz').value='';document.getElementById('cli-foto').value='';cliFotoBase64='';document.getElementById('cli-foto-preview').innerHTML='';
+      document.getElementById('cli-status').textContent='Cliente guardado.';document.getElementById('cli-status').className='status ok';
+      renderClientes();renderStats();
+    }
+    function renderClientes(){
+      const c=JSON.parse(ST('clientes'));const box=document.getElementById('cli-lista');const q=document.getElementById('cli-buscar').value.toLowerCase();
+      box.innerHTML='';const f=c.filter(x=>x.placa.toLowerCase().includes(q)||x.nombre.toLowerCase().includes(q));
+      if(f.length===0){box.className='empty';box.textContent='No hay clientes.';return;}
+      box.className='';
+      f.forEach(x=>{
+        const d=document.createElement('div');d.className='card';d.style.padding='12px';d.style.marginBottom='10px';
+        d.innerHTML=`${x.foto?`<div style="margin-bottom:8px;"><img src="${x.foto}" style="width:100%;max-width:150px;border-radius:8px;border:1px solid var(--border)"></div>`:''}<div style="display:flex;justify-content:space-between"><strong>${x.placa}</strong><span class="badge badge-ok">${x.moto||'—'}</span></div><div style="margin-top:6px">${x.nombre}</div><div style="font-size:12px;color:var(--muted);margin-top:4px">${x.tel||'—'}</div>${x.mantenimiento?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Mantenimiento:</strong> ${x.mantenimiento}</div>`:''}${x.aceite?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Aceite:</strong> ${x.aceite}</div>`:''}${x.pataParar?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Pata de parar:</strong> ${x.pataParar}</div>`:''}${x.direccionales?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Direccionales traseras:</strong> ${x.direccionales}</div>`:''}${x.reguladorTanque?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Regulador del tanque:</strong> ${x.reguladorTanque}</div>`:''}${x.soldaduraParrilla?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Soldadura a parrilla:</strong> ${x.soldaduraParrilla}</div>`:''}${x.problemaElectricoLuz?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Problema eléctrico de luz:</strong> ${x.problemaElectricoLuz}</div>`:''}`;
+        box.appendChild(d);
+      });
+    }
+    document.getElementById('cli-buscar').addEventListener('input',renderClientes);
+    document.getElementById('btn-guardar-cliente').addEventListener('click',addCliente);
+    // ---------- PRODUCTOS ----------
+    function addProducto(){
+      const nom=document.getElementById('prod-nombre').value.trim();const pre=parseFloat(document.getElementById('prod-precio').value)||0;const cat=document.getElementById('prod-categoria').value;
+      if(!nom){document.getElementById('prod-status').textContent='Nombre requerido.';document.getElementById('prod-status').className='status err';return;}
+      const p=JSON.parse(ST('productos'));p.push({nom,pre,cat});SV('productos',p);
+      document.getElementById('prod-nombre').value='';document.getElementById('prod-precio').value='';
+      document.getElementById('prod-status').textContent='Producto guardado.';document.getElementById('prod-status').className='status ok';
+      renderProductos();renderStats();cargarSelects();
+    }
+    function renderProductos(){
+      const p=JSON.parse(ST('productos'));const box=document.getElementById('prod-lista');const q=document.getElementById('prod-buscar').value.toLowerCase();
+      box.innerHTML='';const f=p.filter(x=>x.nom.toLowerCase().includes(q));
+      if(f.length===0){box.className='empty';box.textContent='No hay productos.';return;}
+      box.className='';
+      f.forEach(x=>{
+        const d=document.createElement('div');d.className='card';d.style.padding='12px';d.style.marginBottom='10px';
+        d.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${x.nom}</strong><span class="badge badge-warn">${x.cat}</span></div><div style="margin-top:6px">S/${x.pre.toFixed(2)}</div>`;
+        box.appendChild(d);
+      });
+    }
+    document.getElementById('prod-buscar').addEventListener('input',renderProductos);
+    document.getElementById('btn-guardar-producto').addEventListener('click',addProducto);
+    // ---------- SERVICIOS ----------
+    function addServicio(){
+      const nom=document.getElementById('serv-nombre').value.trim();const pre=parseFloat(document.getElementById('serv-precio').value)||0;const desc=document.getElementById('serv-desc').value.trim();const problema=document.getElementById('serv-problema').value.trim();const solucion=document.getElementById('serv-solucion').value.trim();
+      // Validación mejorada
+      let errorMsg = '';
+      if(!nom){ errorMsg = 'El nombre del servicio es obligatorio'; }
+      else if(nom.length < 2){ errorMsg = 'El nombre debe tener al menos 2 caracteres'; }
+      else if(isNaN(pre) || pre < 0){ errorMsg = 'El precio debe ser un número válido y mayor a 0'; }
+      
+      if(errorMsg){
+        document.getElementById('serv-status').textContent = errorMsg;
+        document.getElementById('serv-status').className = 'status err';
+        return;
+      }
+      
+      try {
+        const s = JSON.parse(ST('servicios')) || [];
+        const ya = s.some(x => x.nom && x.nom.toLowerCase() === nom.toLowerCase());
+        if (ya) {
+          document.getElementById('serv-status').textContent = 'Ese servicio ya existe.';
+          document.getElementById('serv-status').className = 'status err';
+          return;
+        }
+        s.push({ nom, pre, desc, problema, solucion });
+        SV('servicios', s);
+        
+        // Guardar éxitos y limpiar
+        document.getElementById('serv-nombre').value = '';
+        document.getElementById('serv-precio').value = '';
+        document.getElementById('serv-desc').value = '';
+        document.getElementById('serv-problema').value = '';
+        document.getElementById('serv-solucion').value = '';
+        
+        document.getElementById('serv-status').textContent = 'Servicio guardado correctamente';
+        document.getElementById('serv-status').className = 'status ok';
+        
+        // Actualizar todo
+        renderServicios();
+        renderStats();
+        cargarSelects();
+      } catch (e) {
+        document.getElementById('serv-status').textContent = 'Error al guardar: ' + e.message;
+        document.getElementById('serv-status').className = 'status err';
+      }
+    }
+    // Buscar solución desde portal público de IA (gratis, sin key)
+    async function buscarSolucionIA(){
+      const problema=document.getElementById('serv-problema').value.trim();
+      if(!problema){document.getElementById('serv-solucion').value='Escribe primero el problema detectado.';return;}
+      const btn=document.getElementById('btn-buscar-solucion');const textoOriginal=btn.textContent;
+      btn.textContent='Buscando...';btn.disabled=true;
+      try {
+        const res=await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent('moto '+problema+' solucion reparacion')}&format=json&no_redirect=1&no_html=1`);
+        const data=await res.json();
+        let texto='';
+        if(data.AbstractText){texto+=data.AbstractText+'\n\n';}
+        if(data.RelatedTopics&&data.RelatedTopics.length){data.RelatedTopics.slice(0,3).forEach(t=>{if(t.Text)texto+='• '+t.Text+'\n';});}
+        if(!texto){texto='No se encontró una solución automática. Revisa: conexión de bujía, nivel de aceite, fusibles y cableado.';}
+        document.getElementById('serv-solucion').value=texto.trim();
+      } catch(e){
+        document.getElementById('serv-solucion').value='No se pudo consultar la IA. Solución sugerida: revisa bujía, aceite, fusibles y cableado eléctrico.';
+      } finally {
+        btn.textContent=textoOriginal;btn.disabled=false;
+      }
+    }
+    document.getElementById('btn-buscar-solucion').addEventListener('click',buscarSolucionIA);
+    function renderServicios(){
+      const s=JSON.parse(ST('servicios'));const box=document.getElementById('serv-lista');box.innerHTML='';
+      if(s.length===0){box.className='empty';box.textContent='No hay servicios.';return;}
+      box.className='';
+      s.forEach(x=>{
+        const d=document.createElement('div');d.className='card';d.style.padding='12px';d.style.marginBottom='10px';
+        d.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${x.nom}</strong><span class="badge badge-ok">S/${x.pre.toFixed(2)}</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px">${x.desc||'—'}</div>${x.problema?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Problema:</strong> ${x.problema}</div>`:''}${x.solucion?`<div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Solución:</strong> ${x.solucion}</div>`:''}`;
+        box.appendChild(d);
+      });
+    }
+    document.getElementById('btn-guardar-servicio').addEventListener('click',addServicio);
+    // ---------- SELECTS ----------
+    function cargarSelects(){
+      const ss=document.getElementById('ord-servicio');const sp=document.getElementById('ord-producto');
+      ss.innerHTML='<option value="">-- servicio --</option>';sp.innerHTML='<option value="">-- producto --</option>';
+      // Llenar servicios
+      const servicios=JSON.parse(ST('servicios'))||[];
+      servicios.forEach(x=>{
+        const o=document.createElement('option');o.value=x.nom||'';o.textContent=x.nom||'Sin nombre';o.textContent+=` (S/${x.pre.toFixed(2)})`;ss.appendChild(o);
+      });
+      // Llenar productos
+      const productos=JSON.parse(ST('productos'))||[];
+      productos.forEach(x=>{
+        const o=document.createElement('option');o.value=x.nom||'';o.textContent=x.nom||'Sin nombre';o.textContent+=` (S/${x.pre.toFixed(2)})`;sp.appendChild(o);
+      });
+    }
+    // ---------- ORDENES ----------
+    function guardarOrden(){
+      const placa=document.getElementById('ord-placa').value.trim();const km=document.getElementById('ord-km').value.trim();const cliente=document.getElementById('ord-cliente').value.trim();
+      const servicio=document.getElementById('ord-servicio').value;const producto=document.getElementById('ord-producto').value;const cant=parseInt(document.getElementById('ord-cant').value)||1;const obs=document.getElementById('ord-obs').value.trim();
+      if(!placa){document.getElementById('ord-status').textContent='Placa requerida.';document.getElementById('ord-status').className='status err';return;}
+      const st=JSON.parse(ST('ordenes'));const total=parseFloat(servicio?JSON.parse(ST('servicios')).find(s=>s.nom===servicio)?.pre||0:0)+(parseFloat(JSON.parse(ST('productos')).find(p=>p.nom===producto)?.pre||0)*cant);
+      st.push({placa,km,cliente,servicio,producto,cant,obs,total,fecha:new Date().toISOString()});SV('ordenes',st);
+      document.getElementById('ord-placa').value='';document.getElementById('ord-km').value='';document.getElementById('ord-cliente').value='';document.getElementById('ord-servicio').selectedIndex=0;document.getElementById('ord-producto').selectedIndex=0;document.getElementById('ord-cant').value='1';document.getElementById('ord-obs').value='';
+      document.getElementById('ord-status').textContent='Orden guardada.';document.getElementById('ord-status').className='status ok';
+      renderOrdenes();renderStats();
+    }
+    document.getElementById('btn-guardar-orden').addEventListener('click',guardarOrden);
+    function renderOrdenes(){
+      const o=JSON.parse(ST('ordenes'));const box=document.getElementById('ord-lista');const q=document.getElementById('ord-buscar').value.toLowerCase();
+      box.innerHTML='';const f=o.filter(x=>x.placa.toLowerCase().includes(q)||x.cliente.toLowerCase().includes(q)||x.fecha.includes(q));
+      if(f.length===0){box.className='empty';box.textContent='No hay órdenes.';return;}
+      box.className='';
+      f.slice().reverse().forEach(x=>{
+        const d=document.createElement('div');d.className='card';d.style.padding='12px';d.style.marginBottom='10px';
+        d.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${x.placa}</strong><span class="badge badge-ok">${new Date(x.fecha).toLocaleDateString()}</span></div><div style="margin-top:6px"><strong>Cliente:</strong> ${x.cliente||'—'} | <strong>KM:</strong> ${x.km||'—'}</div><div style="margin-top:4px"><strong>Servicio:</strong> ${x.servicio||'—'} ${x.servicio?'(S/'+parseFloat(JSON.parse(ST('servicios')).find(s=>s.nom===x.servicio)?.pre||0).toFixed(2)+')':''}</div><div style="margin-top:4px"><strong>Producto:</strong> ${x.producto||'—'} x${x.cant} ${x.producto?'(S/'+parseFloat(JSON.parse(ST('productos')).find(p=>p.nom===x.producto)?.pre||0).toFixed(2)+')':''}</div><div style="margin-top:4px"><strong>Obs:</strong> ${x.obs||'—'}</div><div style="margin-top:6px;font-weight:700">Total: S/${x.total.toFixed(2)}</div>`;
+        box.appendChild(d);
+      });
+    }
+    document.getElementById('ord-buscar').addEventListener('input',renderOrdenes);
+    // ---------- STATS ----------
+    function renderStats(){
+      document.getElementById('stat-clientes').textContent=JSON.parse(ST('clientes')).length;
+      document.getElementById('stat-productos').textContent=JSON.parse(ST('productos')).length;
+      document.getElementById('stat-servicios').textContent=JSON.parse(ST('servicios')).length;
+      document.getElementById('stat-ordenes').textContent=JSON.parse(ST('ordenes')).length;
+    }
+    // Servicios predeterminados desde el inicio (solo si la lista está vacía)
+    (function seedServicios(){
+      const s = JSON.parse(ST('servicios')) || [];
+      if (s.length === 0) {
+        SV('servicios', [
+          {nom:'Cambio de aceite', pre:30, desc:'Incluye filtro de aceite'},
+          {nom:'Revisión de frenos', pre:40, desc:'Pastillas y discos'},
+          {nom:'Alineación y balanceo', pre:50, desc:'Dirección y neumáticos'},
+          {nom:'Revisión general', pre:25, desc:'Chequeo completo de la moto'}
+        ]);
+        renderServicios();
+        renderStats();
+        cargarSelects();
+      }
+    })();
+    // Botón "Ver Clientes" desde el inicio
+    document.getElementById('btn-ver-clientes-inicio').addEventListener('click',function(){
+      showView('view-clientes');
+    });
+  </script>
+</body>
+</html>
